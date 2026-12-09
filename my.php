@@ -69,13 +69,27 @@ if (is_post()) {
            course without going through HR. Only the self-enrol list, only a
            learner account (learner_enrol_user() refuses staff), only themselves. */
         $slug = post_str('course', 60);
-        if (!brand_has('self_signup') || !in_array($slug, LEARNER_SELF_ENROL_COURSES, true)) {
+        if (!brand_has('self_signup') || !in_array($slug, learner_self_enrol_courses(), true)) {
             $error = 'That course cannot be added from here. Ask the academy about it.';
         } else {
             $r = db_optional(fn() => learner_enrol_user((int) $me['id'], $slug));
             if ($r === null)   $error  = db_schema_notice();
-            elseif ($r['ok'])  $notice = 'You are now on ' . learner_course_title($slug)
-                                       . '. Its modules and files are below.';
+            elseif ($r['ok']) {
+                $notice = 'You are now on ' . learner_course_title($slug)
+                        . '. Its modules and files are below.';
+                /* Tell the academy team (4 Dec 2026), after the page has gone to
+                   the learner, so a slow mail server never holds it up. */
+                $who = $me; $title = learner_course_title($slug);
+                register_shutdown_function(function () use ($who, $title) {
+                    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+                    try {
+                        require_once __DIR__ . '/lib/mail.php';
+                        notify_learner_event('course', $who, [$title]);
+                    } catch (Throwable $e) {
+                        app_log('ADD-COURSE NOTIFY FAILED: ' . $e->getMessage());
+                    }
+                });
+            }
             else               $error  = $r['message'];
         }
         csrf_rotate();
@@ -422,7 +436,7 @@ function when_local(?string $utc): string
          Register Now) puts that one first and says so. */
       $onSlugs = array_map(fn($e) => (string) $e['course_slug'], $enrolments ?: []);
       $canAdd  = $me['role'] === 'learner' && brand_has('self_signup')
-          ? array_values(array_diff(LEARNER_SELF_ENROL_COURSES, $onSlugs)) : [];
+          ? array_values(array_diff(learner_self_enrol_courses(), $onSlugs)) : [];
       $addWant = (string) ($_GET['add'] ?? '');
       if (in_array($addWant, $canAdd, true)) {
           $canAdd = array_values(array_unique(array_merge([$addWant], $canAdd)));

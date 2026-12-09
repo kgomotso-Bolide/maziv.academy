@@ -513,3 +513,40 @@ CREATE TABLE IF NOT EXISTS rpl_standard (
   set_by      INTEGER REFERENCES users (id)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_rplstd ON rpl_standard (tenant_id, course_slug, route, module_code);
+
+-- ai_tutor_access (8 Dec 2026): who may use the paid AI Tutor (Claude) and until
+-- when. One row a learner; granting again moves the end date. See lib/tutor_claude.php.
+CREATE TABLE IF NOT EXISTS ai_tutor_access (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  tenant_id   INTEGER NOT NULL REFERENCES tenants (id),
+  user_id     INTEGER NOT NULL REFERENCES users (id),
+  starts_on   TEXT    NOT NULL,
+  ends_on     TEXT    NOT NULL,
+  note        TEXT,
+  granted_at  TEXT    NOT NULL,
+  granted_by  INTEGER REFERENCES users (id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aitutor_user ON ai_tutor_access (tenant_id, user_id);
+
+-- job_applications (8 Dec 2026): job seekers who sent their details and CV from
+-- the Careers page. CV in private/cv-files under a random name. See lib/careers.php.
+CREATE TABLE IF NOT EXISTS job_applications (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  tenant_id       INTEGER NOT NULL REFERENCES tenants (id),
+  full_name       TEXT    NOT NULL,
+  email           TEXT    NOT NULL,
+  phone           TEXT,
+  role_wanted     TEXT,
+  location        TEXT,
+  message         TEXT,
+  disk_name       TEXT    NOT NULL,
+  original_name   TEXT    NOT NULL,
+  mime_type       TEXT    NOT NULL,
+  size_bytes      INTEGER NOT NULL,
+  policy_version  TEXT    NOT NULL,
+  consent_at      TEXT    NOT NULL,
+  ip_hash         TEXT,
+  created_at      TEXT    NOT NULL,
+  purge_after     TEXT    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_jobapp_tenant ON job_applications (tenant_id, created_at);

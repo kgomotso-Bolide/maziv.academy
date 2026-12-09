@@ -60,7 +60,7 @@ return [
 
   /* Bumped on any release that changes styles.css or a .js file.
      See asset() in lib/chrome.php for why this is not optional. */
-  'asset_version' => '20261208a',
+  'asset_version' => '20261208b',
 
   /* Self sign-up (11 Nov 2026, as on SPS since 10 Nov): a person creates their
      own account on signup.php and puts themselves on a course, with no HR step.
@@ -80,6 +80,14 @@ return [
      static until a model is connected. Sidebar item, a Home card, and an
      "Ask your tutor" panel on module pages. See lib/tutor.php. */
   'tutor' => '1',
+  /* The paid AI Tutor tab (8 Dec 2026, Sibusiso): Claude writes the answers, for
+     learners an admin switches on (Administration > AI Tutor). '1' = per learner,
+     'all' = every learner (the company pays). See lib/tutor_claude.php. */
+  'ai_tutor' => '1',
+  /* 9 Dec 2026, as on SPS: the Careers page (careers.html) in the top menu, the job seekers' CV form
+     (careers-apply.php) and Administration > Careers. Needs /setup (table job_applications). */
+  'careers' => '1',
+  'nav_extra' => ['careers' => 'Careers'],
   /* The guided tour of the signed-in area (18 Nov 2026, synced from SPS): Skip tour / Back / Next,
      once on first arrival, replayed from "Take the tour". See tour.js. */
   'tour' => '1',

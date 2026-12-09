@@ -29,10 +29,11 @@ $me  = require_user();
 journey_require_shell();
 $uid = (int) $me['id'];
 
-/* Each academy has its own course pictures (SPS and Maziv have "-v2" mixed-group
-   banners, the rest the originals), so the picture is whichever exists here. */
+/* Each academy has its own course pictures (SPS has "-v3" brand-coloured banners
+   since 8 Dec 2026, SPS and Maziv "-v2" mixed-group ones, the rest the originals),
+   so the picture is the newest that exists here. */
 $dashImg = static function (string $slug): string {
-    foreach (["images/course-$slug-v2.jpg", "images/course-$slug.jpg"] as $p) {
+    foreach (["images/course-$slug-v4.jpg", "images/course-$slug-v3.jpg", "images/course-$slug-v2.jpg", "images/course-$slug.jpg"] as $p) {
         if (is_file(__DIR__ . '/' . $p)) return $p;
     }
     return 'images/hero.jpg';
@@ -46,7 +47,7 @@ $greet = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good ev
 $notice  = (db_optional(fn() => notices_for_learner($uid, 1), []) ?: [])[0] ?? null;
 $onSlugs = array_map(fn($e) => (string) $e['course_slug'], $j['enrolments']);
 $canAdd  = $me['role'] === 'learner' && brand_has('self_signup')
-    ? array_values(array_diff(LEARNER_SELF_ENROL_COURSES, $onSlugs)) : [];
+    ? array_values(array_diff(learner_self_enrol_courses(), $onSlugs)) : [];
 $nb = $j['nextBadge'];
 
 audit('learner.dashboard_viewed', 'users', $uid, 'home · ' . count($j['courses']) . ' course(s)');
